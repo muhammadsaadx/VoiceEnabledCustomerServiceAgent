@@ -1,0 +1,112 @@
+body {
+        background: #000000;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Inter', sans-serif;
+      }
+      
+      .chatbot-container {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        max-width: 400px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+      
+      .chatbot-header {
+        background: linear-gradient(to right, #006D6B, #00A599);
+        color: white;
+        padding: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+      }
+      
+      .chatbot-messages {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 1rem;
+        background: #f9fafb;
+        display: flex;
+        flex-direction: column;
+        scroll-behavior: smooth;
+      }
+      
+      .message {
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        max-width: 80%;
+        animation: slideIn 0.3s ease;
+      }
+      
+      .message.user {
+        background: #00A599;
+        color: white;
+        margin-left: auto;
+      }
+      
+      .message.bot {
+        background: #e5e7eb;
+        color: #1f2937;
+      }
+      
+      .chatbot-input {
+        border-top: 1px solid #e5e7eb;
+        padding: 1rem;
+        display: flex;
+        gap: 0.5rem;
+        background: white;
+      }
+      
+      .message-input {
+        flex: 1;
+        padding: 0.5rem;
+        border: 1px solid #00A599;
+        border-radius: 0.5rem;
+        outline: none;
+        background: #f0ffff;
+        color: #006D6B;
+        transition: border-color 0.2s;
+      }
+      
+      .message-input:focus {
+        border-color: #006D6B;
+      }
+      
+      .voice-btn, .send-btn {
+        background: #00A599;
+        color: white;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      
+      .voice-btn:hover, .send-btn:hover {
+        background: #006D6B;
+      }
+      
+      @keyframes slideIn {
+        from { transform: translateY(10px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      
+      .chatbot-messages::-webkit-scrollbar {
+        width: 6px;
+      }
+      
+      .chatbot-messages::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 3px;
+      }
+      
+      .chatbot-messages::-webkit-scrollbar-track {
+        background: #f9fafb;
+      }
