@@ -7,13 +7,13 @@ app = FastAPI()
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # adjust for frontend host
+    allow_origins=["http://localhost:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Mount router (all endpoints will be prefixed with /routes)
+# Mount router
 app.include_router(router, prefix="/routes")
 
 # Root endpoint

@@ -5,6 +5,11 @@ from dotenv import load_dotenv
 import os
 from typing import Any, Mapping, Dict, cast
 from datetime import date, datetime
+import logging
+
+
+logging.basicConfig(level=logging.DEBUG)
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -53,6 +58,53 @@ async def fetch_order_status(order_number: str) -> Dict[str, Any]:
         }
     except Error as e:
         raise HTTPException(status_code=500, detail=f"Database query failed: {str(e)}")
+    finally:
+        if cursor:
+            cursor.close()
+        if connection and connection.is_connected():
+            connection.close()
+
+
+async def initiate_return_request(order_number: str, reason: str) -> dict:
+    connection = None
+    cursor = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        # Fetch customer_id from Orders table
+        query_order = """
+            SELECT customer_id FROM Orders WHERE order_id = %s
+        """
+        logger.debug(f"Executing query: {query_order} with params: ({order_number},)")
+        cursor.execute(query_order, (order_number,))
+        result = cursor.fetchone()
+        if not result:
+            raise HTTPException(status_code=404, detail=f"Order #{order_number} not found")
+
+        row = cast(Mapping[str, Any], result)
+        customer_id = row["customer_id"]
+        
+        # Validate reason length
+        if len(reason) > 255:
+            raise HTTPException(status_code=400, detail="Reason must be 255 characters or less")
+
+        # Insert into Returns table
+        query = """
+            INSERT INTO Returns (order_id, customer_id, reason, status)
+            VALUES (%s, %s, %s, %s)
+        """
+        params = (order_number, customer_id, reason, 'Pending')
+        logger.debug(f"Executing query: {query} with params: {params}")
+        cursor.execute(query, params)
+        connection.commit()
+
+        # Fetch the inserted return_id
+        return_id = cursor.lastrowid
+        return {"return_id": return_id}
+    except Error as e:
+        logger.error(f"Failed to initiate return request: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Failed to initiate return request: {str(e)}")
     finally:
         if cursor:
             cursor.close()
