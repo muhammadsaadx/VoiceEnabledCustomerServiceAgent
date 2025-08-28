@@ -9,6 +9,7 @@ async def process_audio(audio: UploadFile = File(...)):
     try:
         transcribed_text = await transcribe_audio_file(audio)
         print(f"Transcribed text: {transcribed_text}")
+        #result = await process_query("I want to return order id #222. It's a clothing item but I've already worn it and I damaaged it.")
         result = await process_query(transcribed_text)
         print(f"Response: {result['response']}")
         return {

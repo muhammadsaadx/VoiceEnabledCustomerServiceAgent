@@ -7,7 +7,6 @@ from typing import Any, Mapping, Dict, cast
 from datetime import date, datetime
 import logging
 
-
 logging.basicConfig(level=logging.DEBUG)
 logger = logging.getLogger(__name__)
 
@@ -63,7 +62,6 @@ async def fetch_order_status(order_number: str) -> Dict[str, Any]:
             cursor.close()
         if connection and connection.is_connected():
             connection.close()
-
 
 async def initiate_return_request(order_number: str, reason: str) -> dict:
     connection = None
