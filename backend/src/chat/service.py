@@ -11,7 +11,6 @@ except Exception as e:
     print(f"Failed to load Whisper model: {e}")
     raise Exception("Whisper model initialization failed")
 
-
 async def transcribe_audio_file(audio_file) -> str:
     # Validate file type
     if audio_file.content_type is None or not audio_file.content_type.startswith("audio/"):

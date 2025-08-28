@@ -1,5 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, HTTPException
-from agent_tools.transcribe import transcribe_audio_file
+from .service import transcribe_audio_file
 from agent_tools.agent import process_query
 
 router = APIRouter()

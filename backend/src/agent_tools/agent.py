@@ -15,7 +15,7 @@ class Deps:
     pass
 
 provider = GoogleProvider(api_key="AIzaSyBqgcbuSAMspGPmP8RcP4FfKjKrWqHudAE")
-model = GoogleModel("gemini-2.5-flash-lite", provider=provider)
+model = GoogleModel("gemini-1.5-flash", provider=provider)
 
 agent = Agent(
     model=model,
