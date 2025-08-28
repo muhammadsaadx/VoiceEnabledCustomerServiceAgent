@@ -4,43 +4,28 @@
 '''
 voice_agent_project/
 │
-├── app/
-│   ├── main.py                   # FastAPI or Flask entrypoint
-│   ├── config.py                 # Configs like API keys, model paths
-│   ├── routes/                   # API endpoints
-│   │   ├── order_routes.py       # Order tracking endpoints
-│   │   └── return_routes.py      # Return request endpoints
-│   │
-│   ├── services/                 # Core business logic
-│   │   ├── voice_processing.py   # Voice-to-text pipeline
-│   │   ├── llm_agent.py          # Agentic LLM wrapper
-│   │   ├── order_service.py      # Order querying logic
-│   │   └── return_service.py     # Return request workflow
-│   │
-│   ├── tools/                    # Tools that agent can use
-│   │   ├── order_tool.py         # For querying orders
-│   │   └── return_tool.py        # For processing returns
-│   │
-│   ├── rag/                      # Retrieval-Augmented Generation (RAG)
-│   │   ├── kb_loader.py          # Load return policy knowledge base
-│   │   ├── vector_store.py       # Vector index & search logic
-│   │   └── retriever.py          # RAG query logic
-│   │
-│   └── models/                   # Any ML/NLP models or tokenizers
-│       └── speech_to_text_model/ 
+├── backend/                     # Backend server and logic
+│   ├── src/
+│   │   ├── main.py              # 1 Entry point for the backend (FastAPI or Flask) [contains routes]
+│   │   ├── voice_processing.py  # 2 Handles voice-to-text conversion
+│   │   ├── agent_tools/
+│   │   │   ├── order_tracking.py    # 3 Order tracking tool logic [can define routes if separate API endpoints]
+│   │   │   ├── return_processing.py # 4 Return request processing logic [can define routes if separate API endpoints]
+│   │   ├── rag/
+│   │   │   ├── knowledge_base.py    # 5 Return policy database
+│   │   │   └── vector_search.py     # 6 Vector search for policy retrieval
+│   │   └── utils.py             # 7 Helper functions (e.g., database mock, formatting responses)
+│   └── requirements.txt         # Python dependencies
 │
-├── data/
-│   ├── mock_orders.json          # Mock order database
-│   └── return_policy.json        # Knowledge base for returns
-│
-├── ui/                           # Lightweight demo UI (optional)
+├── frontend/                    # Simple UI to interact with the agent
 │   ├── index.html
-│   ├── styles.css
-│   └── script.js
+│   ├── app.js                   # Sends audio/text to backend
+│   └── style.css
 │
-├── requirements.txt              # Python dependencies
-├── .env                          # Environment variables (API keys etc.)
-└── README.md                     # Project overview
+├── demo_video/                  # Optional folder to store your demo recording
+│
+├── README.md                    # Project overview and instructions
+└── .gitignore
 
 
 '''
