@@ -3,53 +3,73 @@ import './App.css';
 
 function App() {
   const [chatHistory, setChatHistory] = useState([]);
-  const [isListening, setIsListening] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const messagesEndRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
 
-  useEffect(() => {
-    if (!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-      alert('Speech recognition not supported in this browser.');
-      return;
-    }
-
-    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = 'en-US';
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      setIsListening(false);
-      handleSendMessage(transcript);
-    };
-
-    recognition.onerror = (event) => {
-      console.error('Speech recognition error:', event.error);
-      setIsListening(false);
-    };
-
-    if (isListening) {
-      recognition.start();
-    }
-
-    return () => {
-      recognition.stop();
-    };
-  }, [isListening]);
-
-  const handleSendMessage = (message) => {
-    if (message.trim()) {
-      const userMessage = { sender: 'user', text: message };
-      setChatHistory((prev) => [...prev, userMessage]);
-
-      setTimeout(() => {
-        const botMessage = { sender: 'bot', text: `You said: ${message}. How can I assist you today?` };
+  const handleToggleRecording = async () => {
+    if (!isRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        mediaRecorderRef.current = mediaRecorder;
+        audioChunksRef.current = [];
+        mediaRecorder.ondataavailable = (event) => {
+          audioChunksRef.current.push(event.data);
+        };
+        mediaRecorder.onstop = async () => {
+          const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+          await sendAudioToBackend(audioBlob);
+        };
+        mediaRecorder.start();
+        setIsRecording(true);
+      } catch (error) {
+        console.error('Error accessing microphone:', error);
+        const botMessage = { sender: 'bot', text: 'Error: Could not access microphone.' };
         setChatHistory((prev) => [...prev, botMessage]);
-      }, 500);
+      }
+    } else {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
     }
   };
 
-  // Auto-scroll to the latest message
+  const sendAudioToBackend = async (audioBlob) => {
+    const formData = new FormData();
+    formData.append('audio', audioBlob, 'recording.webm');
+
+    try {
+      const response = await fetch('http://localhost:8000/routes/message', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const transcript = data.message;
+        if (transcript.trim()) {
+          const userMessage = { sender: 'user', text: transcript };
+          setChatHistory((prev) => [...prev, userMessage]);
+
+          const botMessage = { sender: 'bot', text: `You said: ${transcript}` };
+          setChatHistory((prev) => [...prev, botMessage]);
+        } else {
+          const botMessage = { sender: 'bot', text: 'No text detected in audio.' };
+          setChatHistory((prev) => [...prev, botMessage]);
+        }
+      } else {
+        console.error('Failed to send audio to backend:', response.statusText);
+        const botMessage = { sender: 'bot', text: 'Error: Could not process your audio.' };
+        setChatHistory((prev) => [...prev, botMessage]);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+      const botMessage = { sender: 'bot', text: 'Error: Could not connect to the server.' };
+      setChatHistory((prev) => [...prev, botMessage]);
+    }
+  };
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatHistory]);
@@ -70,10 +90,10 @@ function App() {
         </div>
         <div className="chatbot-input">
           <button
-            onClick={() => setIsListening(!isListening)}
+            onClick={handleToggleRecording}
             className="voice-btn"
           >
-            {isListening ? 'Stop' : '🎙️ Speak'}
+            {isRecording ? 'Stop' : '🎙️ Speak'}
           </button>
         </div>
       </div>
