@@ -1,7 +1,8 @@
 
 
 
-'''
+```bash
+
 voice_agent_project/
 │
 ├── backend/                     # Backend server and logic
@@ -28,4 +29,4 @@ voice_agent_project/
 └── .gitignore
 
 
-'''
+```
