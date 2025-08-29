@@ -1,29 +1,40 @@
-# ==============================
-# Backend (FastAPI)
-# ==============================
 
-# 1. Move into backend/src
-cd backend/src
-
-# 2. Install Python dependencies
-pip install -r ../requirements.txt
-
-# 3. Run the FastAPI server with Uvicorn
-uvicorn main:app --reload
+### Prerequisites
 
 
-# ==============================
-# Frontend
-# ==============================
+-   **Python 3.x**
+-   **Node.js & npm**
 
-# 1. Move into frontend folder
-cd frontend
 
-# 2. Install dependencies
-npm install
+#### Backend (FastAPI)
 
-# 3. Start the development server
-npm run dev
+1.  Navigate to the backend source directory:
+    ```bash
+    cd backend/src
+    ```
+2.  Install the required Python dependencies:
+    ```bash
+    pip install -r ../requirements.txt
+    ```
+3.  Start the FastAPI server:
+    ```bash
+    uvicorn main:app --reload
+    ```
+    The backend will be running on `http://127.0.0.1:8000`.
 
-# The frontend will run on http://localhost:5173 (Vite default)
-# The backend runs on http://127.0.0.1:8000
+#### Frontend (Vite)
+
+1.  Navigate to the frontend directory:
+    ```bash
+    cd frontend
+    ```
+2.  Install npm dependencies:
+    ```bash
+    npm install
+    ```
+3.  Start the development server:
+    ```bash
+    npm run dev
+    ```
+    The frontend will be available at `http://localhost:5173`.
+
